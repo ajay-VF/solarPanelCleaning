@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SolarGuard: Intelligent Cleaning Decision System</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Import Map for Clean Three.js Imports -->
+    <!-- Import Map for Clean Three.js and GSAP Imports -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+                "gsap": "https://esm.sh/gsap"
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <!-- 3D Background Canvas -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Start Overlay -->
+    <div id="start-overlay" class="overlay">
+        <div class="overlay-content">
+            <h2 class="brand">SolarDustClean <span class="accent">Visualizer</span></h2>
+            <p>Welcome to the Intelligent Cleaning Decision System. Experience the AI-driven optimization process with full audio narration.</p>
+            <button id="btn-start-simulation" class="start-btn">EXPERIENCE SIMULATION</button>
+            <div class="audio-hint">🔊 Audio Enabled</div>
+        </div>
+    </div>
+
+    <!-- UI Overlay container -->
+    <div id="ui-container">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1 class="brand">Solar Module <span class="accent">Cleaning Optimizer Tool</span></h1>
+                <div class="location-box">
+                    <span class="icon">📍</span>
+                    <span id="current-location">Delhi, India</span>
+                </div>
+            </div>
+
+            <!-- Step Indicator -->
+            <div class="step-progress">
+                <div class="step-dot active" data-step="1"><span>1</span><label>Inputs</label></div>
+                <div class="step-line"></div>
+                <div class="step-dot" data-step="2"><span>2</span><label>Training</label></div>
+                <div class="step-line"></div>
+                <div class="step-dot" data-step="3"><span>3</span><label>Inference</label></div>
+                <div class="step-line"></div>
+                <div class="step-dot" data-step="4"><span>4</span><label>Decision</label></div>
+            </div>
+
+            <div class="header-right">
+                <img src="vflogo.svg" alt="VF Logo Logo" class="logo-img">
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <main class="dashboard-grid">
+            <!-- Left: Telemetry Panel -->
+            <section id="step-panel-1" class="panel telemetry-panel left step-container">
+                <div class="panel-header">Stage 1: Daily Solar & Weather Data</div>
+                <div class="data-group">
+                    <div class="panel-subheader">Power generation and weather data are collected automatically
+</div>
+                    <div class="data-item">
+                        <label>System Capacity</label>
+                        <div class="value"><span id="val-wattagee">3</span> <small>kWp</small></div>
+                    </div>
+                </div>
+                <div class="data-group">
+                    <div class="panel-subheader">Environmental Sensor Data</div>
+                    <div class="data-item">
+                        <label>Solar Insolation</label>
+                        <div class="value"><span id="val-insolation">850</span> <small>W/m²</small></div>
+                    </div>
+                    <div class="data-item">
+                        <label>Temperature</label>
+                        <div class="value"><span id="val-temp">32</span><small>°C</small></div>
+                    </div>
+                    <div class="data-item">
+                        <label>Humidity</label>
+                        <div class="value"><span id="val-humidity">45</span><small>%</small></div>
+                    </div>
+                    <div class="data-item">
+                        <label>Rainfall</label>
+                        <div class="value"><span id="val-humidity">750 mm</span><small></small></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Center: Visual Workspace -->
+            <section class="visual-center">
+                <div id="narrative-box" class="narrative-overlay">
+                    <h3 id="narrative-title">Sequence Initializing...</h3>
+                    <p id="narrative-text">Step-by-step analysis of the SolarGuard decision process.</p>
+                    <div class="narrative-timer">
+                        <div id="narrative-progress" class="fill"></div>
+                    </div>
+                </div>
+
+                <div id="mobile-popup" class="mobile-mockup">
+                    <div class="mobile-screen">
+                        <div class="status-bar">11:00 AM 🔋 98%</div>
+                        <div class="notif-content">
+                            <div class="notif-header">SolarGuard AI</div>
+                            <div class="notif-title">Cleaning Required!</div>
+                            <div class="notif-body">Efficiency dropped due to dust accumulation. Cleaning recommended now</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: Model Insights -->
+            <section id="step-panel-3" class="panel analytics-panel right step-container">
+                <div class="panel-header">Stage 3: AI Inference</div>
+                <div class="data-group">
+                    <div class="data-item alternate">
+                        <label>Actual Daily Generation</label>
+                        <div class="value small"><span id="val-generationg">7</span> <small>kWh</small></div>
+                    </div>
+                    <div class="data-item alternate">
+                        <label>Normalized Performance</label>
+                        <div class="value small"><span id="val-normalizedd">0.58</span></div>
+                        <div class="progress-bar">
+                            <div id="bar-normalized" class="progress" style="width: 94%"></div>
+                        </div>
+                    </div>
+                    <div class="data-item alternate">
+                        <label>Rainfall Forecast</label>
+                        <div class="value small" id="val-rain">No Rain</div>
+                    </div>
+                </div>
+
+                <div class="risk-meter">
+                    <label>Cleaning Decision Risk</label>
+                    <div class="risk-value" id="val-risk">Low</div>
+                    <div class="risk-indicator-track">
+                        <div id="risk-cursor" class="risk-cursor" style="left: 15%"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom: Decision Alert Logic -->
+        <div id="alert-logic" class="alert-logic-text">System logic initializing...</div>
+    </div>
+
+    <div class="scenario-ticker">
+        <span class="label">Step Insight:</span>
+        <span id="scenario-name">Step-by-Step Walkthrough</span>
+    </div>
+    </footer>
+
+    <!-- Global Playback Controls (Outside step containers) -->
+    <div class="playback-controls">
+        <div class="playback-bar">
+            <button id="nav-prev" class="control-btn" title="Previous Step">⏮</button>
+            <button id="playback-toggle" class="control-btn main" title="Play/Pause">⏸</button>
+            <button id="nav-next" class="control-btn" title="Next Step">⏭</button>
+        </div>
+    </div>
+    </div>
+
+    <!-- Main Entry Point -->
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>

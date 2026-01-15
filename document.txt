@@ -1,0 +1,193 @@
+Solar Panel Cleaning Decision Model
+India-Optimized | Public Data Only | End-to-End Specification
+
+1. Problem Statement
+The objective is to build a machine learning–based decision system that determines whether solar panels should be cleaned on a given day using data available up to that day.
+Key constraint:
+If natural cleaning is expected (heavy rain or high wind in the near future), the system must suppress the cleaning alert.
+This system is designed specifically for Indian climatic conditions and relies only on publicly available data sources.
+
+2. Feature Set (Final & Minimal)
+The following features are selected based on:
+High impact in Indian climate
+Public availability
+Practical scalability
+Total Features: 22
+
+2.1 Static Features
+Feature
+Description
+Tilt angle (°)
+Controls dust retention
+Latitude
+Climatic dependency
+Longitude
+Climatic & pollution dependency
+
+Variables
+tilt
+latitude
+longitude
+
+2.2 Daily Dynamic Features (Core)
+Feature
+Description
+Solar irradiance (W/m²)
+Expected energy baseline
+Ambient temperature (°C)
+Panel efficiency
+Relative humidity (%)
+Dust adhesion
+Wind speed – average (m/s)
+Dust removal
+Wind speed – max (m/s)
+Natural cleaning
+Rainfall amount (mm)
+Natural washing
+PM10 (µg/m³)
+Primary dust proxy
+PM2.5 (µg/m³)
+Fine particulate matter
+
+Variables
+irradiance
+temperature
+humidity
+wind_speed_avg
+wind_speed_max
+rainfall_mm
+PM10
+PM2.5
+
+2.3 Performance Degradation Features (Mandatory)
+Feature
+Description
+Performance Ratio (PR)
+Normalized plant performance
+Daily PR drop (%)
+Soiling indicator
+Expected vs Actual Generation Gap (%)
+Energy loss signal
+
+Variables
+performance_ratio
+pr_drop_percent
+expected_actual_gap
+
+2.4 Lag / Accumulation Features (Essential for India)
+Feature
+Description
+Days since last cleaning
+Dust accumulation memory
+7-day average PM10
+Persistent dust buildup
+7-day average PR drop
+Sustained loss
+Days since last heavy rain (>10 mm)
+Natural reset indicator
+
+Variables
+days_since_last_cleaning
+pm10_7day_avg
+pr_drop_7day_avg
+days_since_last_heavy_rain
+
+2.5 Forecast Features (Alert Suppression Only)
+Feature
+Description
+Tomorrow rainfall (mm)
+Natural cleaning check
+Tomorrow max wind gust (m/s)
+Dust blow-off potential
+
+Variables
+tomorrow_rainfall_mm
+tomorrow_max_wind_gust
+
+3. Public Data Sources (India)
+Data Type
+Public Source
+Weather, Rain, Wind
+IMD, Open-Meteo, ERA5
+Air Pollution (PM2.5, PM10)
+CPCB, OpenAQ
+Solar Irradiance
+NASA POWER
+Weather Forecast
+Open-Meteo
+Energy Generation
+Inverter / SCADA system
+
+
+4. Target Variable Definition
+4.1 Target Label
+clean_today = 1   (Cleaning required)
+clean_today = 0   (Cleaning not required)
+4.2 Ground Truth Label Logic (Rule-Based)
+IF pr_drop_7day_avg > 5%
+AND days_since_last_cleaning >= 7
+AND rainfall_last_2days < 5 mm
+THEN clean_today = 1
+ELSE clean_today = 0
+This rule is used only for training label generation.
+
+5. Alert Suppression Logic (Business Rule)
+Even if cleaning is required, suppress alert if natural cleaning is expected.
+IF clean_today == 1
+AND (tomorrow_rainfall_mm >= 10
+     OR tomorrow_max_wind_gust >= 10)
+THEN suppress_alert
+ELSE send_alert
+
+6. Model Architecture
+Task
+Recommended Model
+Cleaning decision
+XGBoost Classifier
+Soiling loss learning
+XGBoost Regressor
+Explainability
+SHAP
+
+Deep learning models are not recommended for 2-year daily datasets due to overfitting risk.
+
+7. Training Pipeline
+Compute Performance Ratio (PR)
+Generate lag and rolling features
+Create training labels using rule logic
+Train model with season-wise validation
+Tune thresholds for Indian regions
+
+8. India-Specific Insights
+PM10 is a stronger cleaning driver than temperature
+High humidity increases dust adhesion
+Light rain worsens soiling
+Monsoon season naturally suppresses cleaning alerts
+Low tilt angles require frequent cleaning
+
+9. Final Feature List (Ready to Implement)
+tilt, latitude, longitude,
+irradiance, temperature, humidity,
+wind_speed_avg, wind_speed_max,
+rainfall_mm, PM10, PM2.5,
+performance_ratio, pr_drop_percent,
+expected_actual_gap,
+days_since_last_cleaning,
+pm10_7day_avg, pr_drop_7day_avg,
+days_since_last_heavy_rain,
+tomorrow_rainfall_mm,
+tomorrow_max_wind_gust
+
+10. Decision Flow Summary
+Weather + Pollution + Generation
+        ↓
+   Soiling Signal Detection
+        ↓
+   Cleaning Required?
+        ↓
+ Check Rain/Wind Forecast
+        ↓
+ Send or Suppress Alert
+
+End of Document
+
